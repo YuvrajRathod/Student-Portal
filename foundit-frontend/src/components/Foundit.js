@@ -1,149 +1,87 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React,{useContext,useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
 import Itemcontext from '../context APIs/items/Itemcontext';
-import Items from './Items';
-import AddItem from './AddItem';
+import {api,host} from '../api';
 
-export default function Foundit(props) {
-  const context = useContext(Itemcontext);
-  const { fetchAllItems, items, getUser } = context;
-  const [fis, setFilterItemStatus] = useState("All");
-  const [losti, setLosti] = useState(0);
-  const [foundi, setFoundi] = useState(0);
+const books=['To Buy','To Sell'], lost=['Lost','Found'];
+const includes=(value,query)=>(value || '').toLowerCase().includes((query || '').trim().toLowerCase());
 
-  useEffect(() => {
-    if (localStorage.getItem('auth_token')) {
-      getUser();
-      fetchAllItems().then((d) => { 
-        if (!(d.success)) props.showAlert(d.message, "danger");  
-        else{
-          let li = 0, fi = 0;
-          for (let i = 0; i < d.items_list.length; i++) {
-            if (d.items_list[i].status==="Lost") li = li + 1;
-            else  fi=fi+1;
-          } setLosti(li); setFoundi(fi);
-        }
-      })
-    }
-    else props.showAlert("!! ", "danger");
-    
-    // eslint-disable-next-line
-  }, []);
-
-  const setGender = (event) => {
-    setFilterItemStatus(event.target.value);
+export default function Listings({mode='books',showAlert}){
+  const {userData}=useContext(Itemcontext);
+  const [rows,setRows]=useState(null), [edit,setEdit]=useState(null);
+  const [filters,setFilters]=useState({}), [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const admin=mode==='admin', searching=mode==='lost';
+  const statuses=admin?[...books,...lost]:searching?lost:books;
+  useEffect(()=>{
+    let active=true;
+    api('item/getAllItems').then(d=>{if(active)setRows(d.allitems)})
+      .catch(e=>{if(active)setError(e.message)});
+    return ()=>{active=false};
+  },[mode]);
+  const items=(rows||[]).filter(i=>statuses.includes(i.status));
+  const visible=items.filter(i=>includes(i.name,filters.name) && includes(i.place,filters.place) &&
+    includes(i.type,filters.type) && (!filters.status || filters.status===i.status) &&
+    (!filters.date || i.date?.slice(0,10)===filters.date) && (!filters.mine || i.user===userData?._id));
+  async function save(event){
+    event.preventDefault();
+    if(busy)return;
+    const data=new FormData(event.currentTarget);
+    if(!data.get('image')?.size)data.delete('image');
+    setBusy(true);
+    try {
+      const d=edit._id ? await api('item/updateItem/'+edit._id+'/'+encodeURIComponent(edit.public_id),'PUT',data)
+        : await api('item/uploaditem','POST',data);
+      const row=d.item || d.savedItem;
+      setRows(old=>[row,...old.filter(x=>x._id!==row._id)]);
+      setEdit(null); setFilters({}); showAlert('Listing saved.','success');
+    }catch(e){showAlert(e.message,'danger')}finally{setBusy(false)}
   }
-
-  return (
-    <>
-      {/* 1. staring image */}
-      <div className="position-relative overflow-hidden text-center px-3 py-5">
-        <div className="col-md-7 p-lg-3 mx-auto mb-4">
-          <h1 className="display-4 fw-normal">Do you need books</h1>
-          <p className="lead fw-normal">This is the platefom where you may find Books of any subject from your seniors,also you can sell books of your last semster as well as core subject.</p>
-          <p className="lead fw-normal">in this platfrom you can upload books which you needed as well as you can upload these books post which you want to sell.</p>
-        </div>
-        <div className="product-device shadow-sm d-none d-md-block"></div>
-        <div className="product-device product-device-2 shadow-sm d-none d-md-block"></div>
-      </div>
-
-      {/* 2. Counting details */}
-      <section className="py-5">
-        <div className="container">
-          <div className="row g-3">
-
-            {/* Counter item */}
-            <div className="col-sm-6 col-xl-4 bg-light px-2">
-              <div className="d-flex justify-content-center align-items-center p-4 bg-white bg-opacity-10 rounded-3 shadow-lg">
-              <span className="display-6 lh-1 text-primary mb-0"><i className="bi bi-patch-check-fill"></i></span>
-                <div className="ms-4 h6 fw-normal mb-0">
-                  <div className="d-flex">
-                    <h5 className="purecounter mb-0 fw-bold me-2" data-purecounter-start="0" data-purecounter-end="10" data-purecounter-delay="200" data-purecounter-duration="0">{(localStorage.getItem('auth_token'))?items.length:0}</h5>
-                    <span className="mb-0 h5">books</span>
-                  </div>
-                  <p className="mb-0">you have uploaded total books</p>
-                </div>
-              </div>
-            </div>
-
-            {/*Counter item -->*/}
-            <div className="col-sm-6 col-xl-4 p-0 bg-light px-2">
-              <div className="d-flex justify-content-center align-items-center p-4 bg-white bg-opacity-10 rounded-3 shadow-lg">
-                <span className="display-6 lh-1 text-primary mb-0"><i className="bi bi-patch-check-fill"></i></span>
-                <div className="ms-4 h6 fw-normal mb-0">
-                  <div className="d-flex">
-                    <h5 className="purecounter mb-0 me-2 fw-bold" data-purecounter-start="0" data-purecounter-end="6" data-purecounter-delay="300" data-purecounter-duration="0">{losti} </h5>
-                    <span className="mb-0 h5">Needed Books</span>
-                  </div>
-                  <p className="mb-0">Your Needed Books</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Counter item */}
-            <div className="col-sm-6 col-xl-4 bg-light px-2">
-              <div className="d-flex justify-content-center align-items-center p-4 bg-white bg-opacity-10 rounded-3 shadow-lg">
-                <span className="display-6 lh-1 text-primary mb-0"><i className="bi bi-patch-check-fill"></i></span>
-                <div className="ms-4 h6 fw-normal mb-0">
-                  <div className="d-flex">
-                    <h5 className="purecounter mb-0 me-2 fw-bold" data-purecounter-start="0" data-purecounter-end="6" data-purecounter-delay="300" data-purecounter-duration="0">{foundi}</h5>
-                    <span className="mb-0 h5">sell books </span>
-                  </div>
-                  <p className="mb-0">Your books for sell</p>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* 3. User's Uploaded Items */}
-      <div className='pt-5 pb-4'>
-
-        {/*<!-- Title and Description -->*/}
-        <div className="b-3 px-3 my-5">
-          <div className="col-lg-8 mx-auto text-center">
-            <h2 className="fs-1">Books Uploaded by you</h2>
-          </div>
-        </div>
-
-        {/*<!-- Filters -->*/}
-        <ul onChange={setGender} className="nav nav-pills nav-pills-bg-soft justify-content-center mb-4 px-3" id="course-pills-tab" role="tablist">
-          {/*<!-- Filter-1 -->*/}
-          <li className="nav-item me-2 me-sm-5">
-            <input type="radio" className="btn-check" name="options" id="option1" autoComplete="off" value="To Sell"/>
-            <label className="btn nav-link mb-2 px-2 py-0 mb-md-0" htmlFor="option1" id="course-pills-tab-1" data-bs-toggle="pill" data-bs-target="#course-pills-tabs-1">Needed Books </label>
-          </li>
-          <li className="nav-item me-2 me-sm-5">
-            <input type="radio" className="btn-check" name="options" id="option2" autoComplete="off" value="To Buy" />
-            <label className="btn nav-link mb-2 px-2 py-0 mb-md-0" htmlFor="option2" id="course-pills-tab-2" data-bs-toggle="pill" data-bs-target="#course-pills-tabs-2">Books For Sell</label>
-          </li>
-          <li className="nav-item me-2 me-sm-5">
-            <input type="radio" className="btn-check" name="options" id="option3" autoComplete="off" value="All" defaultChecked/>
-            <label className="btn nav-link mb-2 px-2 py-0 mb-md-0" htmlFor="option3" id="course-pills-tab-3" data-bs-toggle="pill" data-bs-target="#course-pills-tabs-3">ALL</label>
-          </li>
-        </ul>
-
-        {/* Items of User */}
-        <div className='mt-5'>
-          {
-            items.length === 0 ?
-              <h3 className='text-center'>No Books!!</h3>
-              : <Items items={items} showAlert={props.showAlert} flag={true} fis={fis}/>
-          }
-        </div>
-
-      </div>
-
-      {/* 4.  Add Item Button */}
-      <AddItem showAlert={props.showAlert}/>
-
-    </>
-  )
+  async function remove(i){
+    if(!window.confirm('Delete this listing?'))return;
+    try{
+      await api('item/deleteItem/'+i._id+'/'+encodeURIComponent(i.public_id),'DELETE');
+      setRows(old=>old.filter(x=>x._id!==i._id));setEdit(null);
+      showAlert('Listing deleted.','success');
+    }catch(e){showAlert(e.message,'danger')}
+  }
+  const filter=k=>({value:filters[k]||'',onChange:e=>setFilters({...filters,[k]:e.target.value})});
+  if(error)return <p role="alert">{error}</p>;
+  if(!rows)return <p>Loading listings…</p>;
+  return <main className="container py-4">
+    <div className="d-flex justify-content-between align-items-center mb-3">
+      <h2>{admin?'All listings':searching?'Lost & Found':'Book Store'}</h2>
+      {!admin && <button className="btn btn-primary" onClick={()=>setEdit({})}>{searching?'Report item':'Add book'}</button>}
+    </div>
+    {edit && <form key={edit._id || 'new'} className="card p-3 mb-4" onSubmit={save}>
+      <h4>{edit._id?'Edit listing':'New listing'}</h4>
+      <label>Name<input className="form-control" name="name" required minLength={2} defaultValue={edit.name}/></label>
+      <label>Status<select className="form-select" name="status" defaultValue={edit.status}>{statuses.map(x=><option key={x}>{x}</option>)}</select></label>
+      {searching && ['type','place'].map(k=><label key={k}>{k==='type'?'Type':'Place'}<input className="form-control" name={k} required defaultValue={edit[k]}/></label>)}
+      <label>Date<input className="form-control" name="date" type="date" required defaultValue={edit.date?.slice(0,10)||new Date().toISOString().slice(0,10)}/></label>
+      <label>Description<textarea className="form-control" name="description" defaultValue={edit.description}/></label>
+      <label>Image (PNG or JPEG, up to 2 MB){edit._id?' · optional replacement':''}
+        <input className="form-control" type="file" name="image" accept="image/jpeg,image/png" required={!edit._id}/></label>
+      <div className="mt-3"><button disabled={busy} className="btn btn-primary">Save listing</button>
+      <button type="button" disabled={busy} className="btn btn-light" onClick={()=>setEdit(null)}>Cancel</button></div>
+    </form>}
+    <div className="row g-2 mb-3">
+      {(searching||admin?['name','type','place','date']:['name']).map(k=><label className="col-sm" key={k}>Search {k}
+        <input type={k==='date'?'date':'search'} className="form-control" {...filter(k)}/></label>)}
+      <label className="col-sm">Filter status<select className="form-select" {...filter('status')}><option value="">All ({items.length})</option>
+      {statuses.map(x=><option key={x} value={x}>{x} ({items.filter(i=>i.status===x).length})</option>)}</select></label>
+    </div>
+    {!admin && <label><input type="checkbox" checked={!!filters.mine} onChange={e=>setFilters({...filters,mine:e.target.checked})}/> My listings only</label>}
+    <button className="btn btn-link" onClick={()=>setFilters({})}>Reset filters</button>
+    {!visible.length && <p>No matching listings.</p>}
+    <div className="row g-3">{visible.map(i=><article className="col-md-4" key={i._id}>
+      <div className="card p-3 h-100">
+        <img alt={i.name} style={{height:180,objectFit:'contain'}} src={i.image_name.startsWith('/')?host+i.image_name:i.image_name}/>
+        <h4 className="mt-2">{i.name}</h4><strong>{i.status}</strong>
+        <p>{[i.type,i.place,i.date?.slice(0,10)].filter(Boolean).join(' · ')}</p>
+        <p>{i.description}</p><Link to={'/ViewItem/'+i._id+'/'+i.user}>View details</Link>
+        <div>{!admin && userData?._id===i.user && <button className="btn btn-link" onClick={()=>setEdit(i)}>Edit</button>}
+        {(admin || userData?._id===i.user) && <button className="btn btn-link text-danger" onClick={()=>remove(i)}>Delete</button>}</div>
+      </div></article>)}</div>
+  </main>
 }
-
-
-
-
-
-

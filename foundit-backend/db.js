@@ -1,6 +1,7 @@
 const mongoose=require('mongoose');
 
 require('dotenv').config();
+mongoose.set('strictQuery',true);
 
 const mongoURI = `mongodb://127.0.0.1:27017/${process.env.DB_NAME}?readPreference=primary&appname=MongoDB%20Compass&ssl=false`;
 

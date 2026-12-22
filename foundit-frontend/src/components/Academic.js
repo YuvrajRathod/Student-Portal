@@ -1,111 +1,36 @@
-import React, { useState, useContext, useEffect } from 'react'
-import Itemcontext from '../context APIs/items/Itemcontext';
-import AcademicItems from './AcademicItems';
-import { useNavigate } from 'react-router-dom';
-import './css/admin.css'
-import './css/faculty.css'
-// import Academichome from './Academic_home'
-
-export default function Academic(props) {
-  let navigate = useNavigate();
-  const context=useContext(Itemcontext);
-  const {addnotes, fetchAllNotes, allNotes, getUser}=context;
-
-  const [isLoading, setIsLoading] = useState(true);
-
-  const [file, setFile] = useState("");
-  const [notes_name, setnotes_name] = useState("");
-  const [description, setdescription] = useState("");
-
-  useEffect(() => {
-    if (localStorage.getItem('auth_token')) {
-      getUser();
-      fetchAllNotes().then((d) => {
-        if (!(d.success)) props.showAlert(d.message, "danger");
-        setIsLoading(false);
-      })
-    }
-    else {
-      props.showAlert("!! You have not Logged In", "danger");
-      navigate("/login");
-    }
-
-    // eslint-disable-next-line
-  }, []);
-
-  // const onChange = (e) => {
-    
-  //   setdescription(e.target.value);
-  // }
-
-  const handleAddItem = async (e) => {
-    e.preventDefault(); // default settings of form
-    // console.log(credentials);
-    var FormData = require('form-data');
-    let data = new FormData();
-    data.append('notes_name', notes_name);
-    data.append('description', description);
-    data.append('foo', file);
-
-    const res = await addnotes(data);
-    if (res.success){
-      props.showAlert("Added successfully", "success");
-      fetchAllNotes();
-    }
-    else props.showAlert("Not added ", "danger");
+import {useState,useEffect} from 'react';
+import {api} from '../api';
+export default function Academic({showAlert}){
+  const [rows,setRows]=useState([]),[busy,setBusy]=useState(false);
+  useEffect(()=>{api('item/fetchAllNotes','POST').then(d=>setRows(d.notes)).catch(e=>showAlert(e.message,'danger'))},[showAlert]);
+  async function save(e){
+    e.preventDefault();
+    const form=e.currentTarget;
+    setBusy(true);
+    try{
+      const {savedNote}=await api('item/addnotes','POST',new FormData(form));
+      setRows(old=>[savedNote,...old]);form.reset();showAlert('Notes uploaded.','success');
+    }catch(err){showAlert(err.message,'danger')}finally{setBusy(false)}
   }
-
-  return (
-    <>
-      {/* 1.  Acadmic Add Items */}
-      <div className="container faculty_box">
-        <div className="row">
-          <div className="col-md-12 nitt_col">
-            <h3>Add Your Notes</h3>
-          </div>
-        </div>
-
-        <div className='adminhome shadow mt-2 mb-5'>
-
-          <form onSubmit={handleAddItem} method="POST" className="d-flex flex-row justify-content-between align-items-center aHomefnt">
-            <div className="text-muted aHomefnt">
-              <input required className="form-control text-muted aHomefnt" type="text" id="formFileMultiple" onChange={(e)=>{setnotes_name(e.target.value)}} name="notes_name" placeholder='Notes Name' />
-            </div>
-            <div className="text-muted aHomefnt">
-              <input required className="form-control text-muted aHomefnt" type="text" id="formFileMultiple" onChange={(e)=>{setdescription(e.target.value)}} name="description" placeholder='Description' />
-            </div>
-
-            <div className="text-muted aHomefnt">
-              <input required className="form-control text-muted aHomefnt" type="file" id="formFileMultiple" multiple onChange={(e) => {
-                const f = e.target.files[0];
-                setFile(f);
-              }} name="fileinput" />
-            </div>
-
-            <div>
-              <button type="submit" className="btn nitt_bg_color text-light aHomefnt px-3 py-1">
-                Add
-              </button>
-            </div>
-          </form>
-
-        </div>
-
-      </div>
-
-
-      {/* 2.  Academic Show Items */}
-      <div className="container faculty_box">
-        <div className="yourprojects mb-3 mt-4 nitt_col">
-          <h3>All Notes</h3>
-        </div>
-
-        <div className="row">
-          {/* Items of User */}
-          {allNotes.length === 0 && !isLoading && <h6 className='text-center'>No project found</h6>}
-          {allNotes.length > 0 && <AcademicItems items={allNotes} showAlert={props.showAlert} flag={true} />}
-        </div>
-      </div>
-    </>
-  )
+  async function download(note){
+    try{
+      const blob=await api('item/notes/'+note._id,'GET',undefined,true);
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(blob);
+      link.download=note.notes_name+'.'+note.file_name.split('.').pop();
+      link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    }catch(err){showAlert(err.message,'danger')}
+  }
+  return <main className="container py-4"><h2>Academic notes</h2>
+    <form className="card p-3 mb-4" onSubmit={save}>
+      <label>Notes name<input className="form-control" name="notes_name" required/></label>
+      <label>Description<textarea className="form-control" name="description"/></label>
+      <label>Document or image (under 10 MB)<input className="form-control" type="file" accept=".pdf,.txt,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg" name="foo" required/></label>
+      <div><button disabled={busy} className="btn btn-primary mt-2">Upload notes</button></div>
+    </form><h3>All notes</h3>
+    {!rows.length && <p>No notes yet.</p>}
+    {rows.map(n=><article className="card p-3 mb-2" key={n._id}><h4>{n.notes_name}</h4>
+      <p>{n.description}</p><small>{n.user_name} · {n.date.slice(0,10)}</small>
+      <div><button className="btn btn-link" onClick={()=>download(n)}>Download</button></div></article>)}
+  </main>
 }

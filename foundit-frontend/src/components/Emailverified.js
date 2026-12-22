@@ -1,27 +1,38 @@
+import {host} from '../api';
 import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom';
 
 function Emailverified() {
   
-  const [flag, setFlag] = useState(true);
-  const [message, setMessage] = useState("Email verified successfully");
+  const [flag, setFlag] = useState(null);
+  const [message, setMessage] = useState("");
   const { id, token } = useParams();
   const navigate=useNavigate();
 
-  const isVerified = async () => {
-    const response = await fetch(`http://localhost:8000/api/auth/verify/${id}/${token}`, {
-      method: 'GET'
-    });
-    const json = await response.json();
-    if (json.success)  setFlag(true);
-    else   setFlag(false); 
-    setMessage(json.message); 
-  }
-
   useEffect(() => {
-    isVerified().catch(console.error);
-    // eslint-disable-next-line
-  }, [])
+    // Defer the one-time request until after StrictMode's initial cleanup.
+    let active = true;
+    setFlag(null);
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(`${host}/api/auth/verify/` +
+          encodeURIComponent(id) + '/' + encodeURIComponent(token));
+        const json = await response.json();
+        if (active) {
+          setFlag(json.success === true);
+          setMessage(json.message);
+        }
+      } catch {
+        if (active) {
+          setFlag(false);
+          setMessage('Verification unavailable. Please try again.');
+        }
+      }
+    }, 0);
+    return () => { active = false; clearTimeout(timer); };
+  }, [id, token]);
+
+  if (flag === null) return <p role="status">Verifying email…</p>;
 
   return (
       <div className="vh-100 d-flex justify-content-center text-center align-items-center text-dark bg-light ">
@@ -33,7 +44,7 @@ function Emailverified() {
             </p>
           </main>:
           <main className="px-3">
-          <h1>404 not found</h1>
+          <h1>Verification failed</h1>
           <p className="lead">{message}</p>
           
         </main>}

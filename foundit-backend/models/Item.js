@@ -2,6 +2,8 @@ const mongoose=require('mongoose');
 const {Schema}=mongoose;
 
 const itemSchema=new Schema({
+  type: String,
+  place: String,
   user:{
     type:mongoose.Schema.Types.ObjectId,
     ref:'user'

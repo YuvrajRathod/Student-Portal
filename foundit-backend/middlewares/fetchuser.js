@@ -20,9 +20,10 @@ const fetchuser=async (req, res, next)=>{
     if(user.isBlocked || !user.verified){
       return res.status(401).json({success:false, message:"User is Either Blocked or Email Not Verified", from:"FetchUser middleware"});
     }
+    req.account=user;
     next();
   } catch (error) {
-    res.status(500).json({from:"fethcUser", message:"catch: fetch User middleware"});
+    res.status(401).json({success:false,message:"Please sign in again."});
   }
 }
 

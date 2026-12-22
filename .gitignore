@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+build/
+qa-build/
+coverage/
+*.log
+foundit-backend/tmp/
+foundit-backend/public/
+Terminal.txt
+*.docx
