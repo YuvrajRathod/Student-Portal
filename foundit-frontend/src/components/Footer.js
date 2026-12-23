@@ -1,29 +1,15 @@
-import React from 'react'
-
-export default function Footer() {
-  return (
-    <>
-      <footer className="d-flex flex-wrap justify-content-between align-items-center border-top bg-dark mt-5">
-        <div className="col-12 d-flex align-items-center justify-content-center px-3">
-          <p className="text-center text-muted p-0 m-0 pt-2 pb-1">
-            Made With
-            <i className="bi bi-heart-fill p-0 m-0 px-1" style={{ width: 28, height: 25, "color": "red" }}></i>By
-            <a href="https://www.linkedin.com/in/yuvraj-rathod-380798183/" className='px-1 text-muted' rel="noopener noreferrer" target={"_blank"}>Yuvraj Rathod</a>
-          </p>
-        </div>
-        <div className="col-12 d-flex align-items-center justify-content-center px-3">
-          <p className="text-center text-muted p-0 m-0 py-1">
-            Contact Us: 
-            <a href="https://mail.google.com/mail/u/0/#inbox" className='text-muted' rel="noopener noreferrer" target={"_blank"}>yuvrajsanjayrathod@gmail.com</a>
-          </p>
-        </div>
-        <ul className="col-12 d-flex justify-content-center align-items-center list-unstyled p-0 m-0 px-3 pb-2 pt-1">
-          {/* <li><a className="text-muted" href="/" rel="noopener noreferrer" target={"_blank"}><i className="bi bi-twitter"></i></a></li> */}
-          <li className="ms-3"><a className="text-muted" href="https://github.com/YuvrajRathod" rel="noopener noreferrer" target={"_blank"}><i className="bi bi-github"></i></a></li>
-          <li className="ms-3"><a className="text-muted" href="https://www.instagram.com/yuvraj_rathod26/" rel="noopener noreferrer" target={"_blank"}><i className="bi bi-instagram"></i></a></li>
-          <li className="ms-3"><a className="text-muted" href="https://www.facebook.com/Yuvraj2603/" rel="noopener noreferrer" target={"_blank"}><i className="bi bi-facebook"></i></a></li>
-        </ul>
-      </footer>
-    </>
-  )
+import {Link} from 'react-router-dom';
+import {Brand,pages} from './Navbar';
+const social=[['github','https://github.com/YuvrajRathod'],['linkedin','https://www.linkedin.com/in/yuvraj-rathod-380798183/'],['instagram','https://www.instagram.com/yuvraj_rathod26/'],['facebook','https://www.facebook.com/Yuvraj2603/']];
+export default function Footer(){
+ return <footer><div className="wrap">
+  <div className="footGrid"><div><Brand/><p>Built by students, for students<br/>at NIT Tiruchirappalli.</p></div>
+    <div><h3>Explore</h3>{pages.slice(1,3).map(([path,name])=><Link key={path} to={path}>{name}</Link>)}</div>
+    <div><h3>Resources</h3>{pages.slice(3,5).map(([path,name])=><Link key={path} to={path}>{name}</Link>)}</div>
+    <div><h3>Connect</h3><a href="mailto:yuvrajsanjayrathod@gmail.com">yuvrajsanjayrathod@gmail.com</a>
+      <div className="social">{social.map(([key,url])=><a key={key} href={url} target="_blank" rel="noreferrer" aria-label={key}><i className={'bi bi-'+key}/></a>)}</div>
+    </div>
+  </div>
+  <div className="credit"><span>© {new Date().getFullYear()} Student Portal</span><span>Made with <i className="bi bi-heart-fill"/> by <a href={social[1][1]}>Yuvraj Rathod</a></span></div>
+ </div></footer>
 }

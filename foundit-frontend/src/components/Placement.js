@@ -7,7 +7,7 @@ export default function Placement({showAlert}){
   useEffect(()=>{api('item/fetchPlacements','POST').then(d=>setRows(d.allitems)).catch(e=>showAlert(e.message,'danger'))},[showAlert]);
   const filtered=rows.filter(i=>i.company_name.toLowerCase().includes(query.trim().toLowerCase()));
   return <main className="container py-4">
-    <h2>Placement experiences</h2>
+    <h2><i className="bi bi-briefcase"/>Placement experiences</h2>
     <Link className="btn btn-primary my-3" to="/ExpForm">Add experience</Link>
     <label className="d-block">Search by company<input type="search" className="form-control" value={query} onChange={e=>setQuery(e.target.value)}/></label>
     {!filtered.length?<p>No matching experiences.</p>:<div className="table-responsive"><table className="table">

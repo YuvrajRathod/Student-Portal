@@ -1,5 +1,5 @@
 import React, { useState, useContext, useCallback } from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
 
 import Homepage from "./components/Homepage";
 import About from "./components/About";
@@ -23,8 +23,9 @@ import ExpForm from './components/ExpForm'
 
 import Itemcontext from './context APIs/items/Itemcontext';
 function Protected({admin=false}){
+  const {pathname}=useLocation();
   const {userData,error}=useContext(Itemcontext);
-  if(!localStorage.getItem('auth_token'))return <Navigate to="/login" replace/>;
+  if(!localStorage.getItem('auth_token'))return <Navigate to="/login" replace state={{from:pathname}}/>;
   if(error)return <p role="alert">{error}</p>;
   if(!userData.verified)return <p>Loading account…</p>;
   if(admin && userData.role!=='admin')return <Navigate to="/" replace/>;
@@ -53,6 +54,7 @@ function App() {
 
             <Route exact path="login" element={<Login showAlert={showAlert} />} />
             <Route exact path="signup" element={<Signup showAlert={showAlert} />} />
+            <Route exact path="/verify/:id/:token" element={<Emailverified showAlert={showAlert}/>} />
             <Route element={<Protected/>}>
               <Route path="search" element={<Search showAlert={showAlert}/>}/>
             <Route exact path="academic" element={<Academic showAlert={showAlert}/>} />
@@ -74,7 +76,7 @@ function App() {
               </Route>
             </Route>
 
-            <Route exact path="/verify/:id/:token" element={<Emailverified showAlert={showAlert}/>} />
+
           </Routes>
         </Router>
       </Itemstates>

@@ -13,7 +13,7 @@ export default function Users({showAlert}){
     }catch(e){showAlert(e.message,'danger')}finally{setBusy(false)}
   }
   const tests={All:()=>true,Blocked:u=>u.isBlocked,Active:u=>!u.isBlocked,Verified:u=>u.verified,Unverified:u=>!u.verified};
-  return <main className="container py-4"><h2>Users ({rows.length})</h2>
+  return <main className="container py-4"><h2><i className="bi bi-people"/>Users ({rows.length})</h2>
     <label>Search users<input className="form-control" type="search" value={query} onChange={e=>setQuery(e.target.value)}/></label>
     <label>Account status<select className="form-select" value={filter} onChange={e=>setFilter(e.target.value)}>{Object.keys(tests).map(k=><option key={k} value={k}>{k} ({rows.filter(tests[k]).length})</option>)}</select></label>
     <div className="table-responsive"><table className="table"><thead><tr>{['Name','Email','Department','Phone','Gender','Role','Verified','Action'].map(k=><th key={k}>{k}</th>)}</tr></thead>

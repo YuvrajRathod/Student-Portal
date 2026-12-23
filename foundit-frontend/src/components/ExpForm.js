@@ -11,7 +11,7 @@ export default function ExpForm({showAlert}){
       navigate('/placement');showAlert('Experience saved.','success');
     }catch(err){showAlert(err.message,'danger')}finally{setBusy(false)}
   }
-  return <main className="container py-4"><h2>Add placement experience</h2><form className="card p-3" onSubmit={save}>
+  return <main className="container py-4"><h2><i className="bi bi-pencil"/>Add placement experience</h2><form className="card p-3" onSubmit={save}>
     {Object.entries(fields).map(([name,label])=><label key={name}>{label}<input className="form-control" name={name} required
       type={name==='date'?'date':name.startsWith('No_')?'number':'text'} min={name==='No_rounds'?1:name==='No_students'?0:undefined}/></label>)}
     <label>Interview experience<textarea className="form-control" name="round_exp" rows="5" required/></label>

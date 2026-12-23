@@ -1,13 +1,6 @@
 import {host} from '../api';
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom';
-
-import TextField from '@mui/material/TextField';
-import InputLabel from '@mui/material/InputLabel';
-import MenuItem from '@mui/material/MenuItem';
-import FormControl from '@mui/material/FormControl';
-import Select from '@mui/material/Select';
-
+import AuthLayout,{Password} from './AuthLayout';
 function Signup(props) {
   const [credentials, setCredentials] = useState({ name: "", email: "", password: "", cpassword: "", mobile_no: "", department: ""});
   const [user_image, setUser_image] = useState();
@@ -16,10 +9,6 @@ function Signup(props) {
 
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState('');
-  const fontsize=21
-  const fontS = { style: { fontSize: fontsize } };
-  const minl={minLength:2};
-
   const onChange = (e) => {
     setCredentials({ ...credentials, [e.target.name]: e.target.value });
   }
@@ -56,83 +45,20 @@ function Signup(props) {
     }
   };
 
-  return (
-    <div className='d-flex flex-column justify-content-center align-items-center m-3 my-5'>
-      <div className='col-lg-4 col-md-9 col-12'>
-        {/* <img className="img-fluid mx-auto d-block my-3 input-group-lg" src="https://themes.getbootstrap.com/wp-content/themes/bootstrap-marketplace/assets/images/elements/bootstrap-logo.svg" alt="" /> */}
-        <h2 className='text-center mb-4'>Register to Student Portal</h2>
-        <form onSubmit={handleSignup} method="POST">
-          <div className="my-3 input-group-lg">
-            <TextField required fullWidth id="name" label="Name" variant="standard" onChange={onChange} name="name" InputProps={fontS}
-              InputLabelProps={fontS} inputProps={minl}/>
-          </div>
-          <div className="my-3 input-group-lg">
-            <TextField required type="email" fullWidth id="email" label="NITT email (@nitt.edu)" variant="standard"  onChange={onChange} name="email" InputProps={fontS}
-              InputLabelProps={fontS} inputProps={minl}/>
-          </div>
-          <div className="my-3 input-group-lg">
-            <TextField required fullWidth id="mobile_no" label="Mobile Number" variant="standard" onChange={onChange} name="mobile_no" InputProps={fontS}
-              InputLabelProps={fontS} inputProps={{minLength:10, maxLength:10}}/>
-          </div>
-          <div className="my-3 input-group-lg">
-            <TextField required fullWidth id="department" label="Department" variant="standard" onChange={onChange} name="department" InputProps={fontS}
-              InputLabelProps={fontS} inputProps={minl}/>
-          </div>
-          <div className="my-3 input-group-lg">
-            <TextField required type="password" fullWidth id="password" label="Password" variant="standard" onChange={onChange} name="password" InputProps={fontS}
-              InputLabelProps={fontS} inputProps={{minLength:5, maxLength:16}}/>
-          </div>
-          <div className="my-3 input-group-lg">
-            <TextField required type="password" fullWidth id="cpassword" label="Confirm Password" variant="standard" onChange={onChange} name="cpassword" InputProps={fontS} InputLabelProps={fontS} inputProps={{minLength:5, maxLength:16}}/>
-          </div>
-
-          <div className="my-3 input-group-lg">
-            <FormControl fullWidth variant='standard' required>
-              <InputLabel id="demo-simple-select-helper-label"  sx={{ fontSize: fontsize }}>Gender</InputLabel>
-              <Select
-                labelId="demo-simple-select-helper-label"
-                id="demo-simple-select-helper"
-                value={gen} sx={{ fontSize: fontsize }}
-                label="Gender"
-                onChange={(e) => { setGen(e.target.value) }}
-              >
-                <MenuItem value="" sx={{ fontSize: fontsize }}>
-                  <em>None</em>
-                </MenuItem>
-                <MenuItem value="Male" sx={{ fontSize: fontsize }}>Male</MenuItem>
-                <MenuItem value="Female" sx={{ fontSize: fontsize }}>Female</MenuItem>
-                <MenuItem value="Other" sx={{ fontSize: fontsize }}>Other</MenuItem>
-              </Select>
-            </FormControl>
-          </div>
-
-          <div className="mt-3 input-group-lg p-0">
-            {/* {imglmtexc && <label htmlFor="user_image" className="form-label text-danger"> Image size exceeded!!</label>} */}
-            <TextField required focused label="Your image" type="file" fullWidth id="user_image" variant="standard" name="user_image" InputProps={fontS}
-              InputLabelProps={fontS} onChange={event => {
-                const image = event.target.files[0];
-                if (image && image.size > 2 * 1024 * 1024) setImglmtexc(true);
-                else setImglmtexc(false);
-                setUser_image(image);
-              }}/>
-            <div className='d-flex flex-row justify-content-between'>
-              <div className="form-text p-0 m-0">max image size is 2MB</div>
-              {imglmtexc && <label htmlFor="user_image" className="p-0 m-0 text-danger form-text"> Image size exceeded!!</label>}
-            </div>
-          </div>
-
-          <div className='d-grid mt-5'>
-            {notice && <p role="status">{notice}</p>}
-            <button disabled={sending} type="submit" className="btn btn-primary btn-lg">Sign up</button>
-          </div>
-          <div className='m-0 mt-4 fs-6 text-center'>
-            <p className='text-muted d-inline'>Already have an Account? </p> <Link className="" to="/login">Signin</Link>
-          </div>
-
-        </form>
-      </div>
-    </div>
-  )
+  return <AuthLayout signup>
+    <form onSubmit={handleSignup}>
+      <label>Name<input name="name" autoComplete="name" placeholder="Full name" minLength={2} onChange={onChange} required/></label>
+      <label>NITT email<input name="email" type="email" autoComplete="email" placeholder="you@nitt.edu" onChange={onChange} required/></label>
+      <label>Mobile number<input name="mobile_no" inputMode="numeric" autoComplete="tel" minLength={10} maxLength={10} placeholder="10 digits" onChange={onChange} required/></label>
+      <label>Department<input name="department" placeholder="Your department" minLength={2} onChange={onChange} required/></label>
+      <Password signup onChange={onChange}/>
+      <Password signup label="Confirm password" name="cpassword" onChange={onChange}/>
+      <label>Gender<select required value={gen} onChange={e=>setGen(e.target.value)}><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></label>
+      <label>Photo · up to 2 MB<input name="user_image" type="file" required accept="image/jpeg,image/png" onChange={e=>{const file=e.target.files[0];setUser_image(file);setImglmtexc(file?.size>2097152)}}/></label>
+      {imglmtexc && <p role="alert">Choose a smaller photo.</p>}
+      {notice && <p role="status">{notice}</p>}
+      <button type="submit" className="primary" disabled={sending}>{sending?'Creating account…':'Sign up'} <i className="bi bi-arrow-right"/></button>
+    </form>
+  </AuthLayout>
 }
-
-export default Signup
+export default Signup;

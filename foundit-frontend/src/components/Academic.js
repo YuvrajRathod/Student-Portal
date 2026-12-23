@@ -21,7 +21,7 @@ export default function Academic({showAlert}){
       link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
     }catch(err){showAlert(err.message,'danger')}
   }
-  return <main className="container py-4"><h2>Academic notes</h2>
+  return <main className="container py-4"><h2><i className="bi bi-journal-text"/>Academic notes</h2>
     <form className="card p-3 mb-4" onSubmit={save}>
       <label>Notes name<input className="form-control" name="notes_name" required/></label>
       <label>Description<textarea className="form-control" name="description"/></label>
